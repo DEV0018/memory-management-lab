@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive OS Memory Management Laboratory simulating Paging (FIFO, LRU, Optimal), Segmentation policies (First/Best/Worst Fit), and Comparison benchmarks.">
+    <title>Memory Management Laboratory | OS Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for premium look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/>
+                    <path d="M10 6.5H14" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M6.5 10V14" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M17.5 10V14" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                <div class="logo-text">
+                    <h1>MemLab</h1>
+                    <span>OS Memory Management Laboratory</span>
+                </div>
+            </div>
+            <nav class="tab-navigation">
+                <button class="nav-tab active" data-tab="dashboard-tab" id="nav-btn-dash">
+                    <span class="icon">📊</span> Dashboard
+                </button>
+                <button class="nav-tab" data-tab="paging-tab" id="nav-btn-paging">
+                    <span class="icon">📄</span> Paging Simulator
+                </button>
+                <button class="nav-tab" data-tab="segmentation-tab" id="nav-btn-seg">
+                    <span class="icon">🧩</span> Segmentation Simulator
+                </button>
+                <button class="nav-tab" data-tab="comparison-tab" id="nav-btn-comp">
+                    <span class="icon">🧪</span> Benchmark Lab
+                </button>
+            </nav>
+        </header>
+
+        <!-- Main Body -->
+        <main class="app-main">
+            <!-- TAB 1: DASHBOARD -->
+            <section id="dashboard-tab" class="tab-content active">
+                <div class="dashboard-hero">
+                    <h2>Welcome to the Memory Management Lab</h2>
+                    <p>An interactive, real-time visualization suite for operating system memory allocation, paging schemas, and page replacement policies.</p>
+                </div>
+                <div class="dashboard-grid">
+                    <!-- Card 1: Paging -->
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <span class="card-icon">📄</span>
+                            <h3>Paging & Replacement</h3>
+                        </div>
+                        <p>Simulate how operating systems allocate virtual pages to physical memory frames. Explore page replacement policies under demand paging and analyze page faults.</p>
+                        <ul class="card-list">
+                            <li><strong>FIFO:</strong> First-In, First-Out replacement.</li>
+                            <li><strong>LRU:</strong> Least Recently Used (temporal locality).</li>
+                            <li><strong>Optimal:</strong> Look-ahead theoretical minimum fault replacement.</li>
+                        </ul>
+                        <button class="btn btn-primary btn-dash-action" onclick="switchTab('paging-tab')">Launch Simulator</button>
+                    </div>
+
+                    <!-- Card 2: Segmentation -->
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <span class="card-icon">🧩</span>
+                            <h3>Segmentation & Allocation</h3>
+                        </div>
+                        <p>Manage variable-sized memory segments in physical memory. Observe address translation, allocation decisions, and solve fragmentation issues.</p>
+                        <ul class="card-list">
+                            <li><strong>First Fit:</strong> Allocate in the first available hole.</li>
+                            <li><strong>Best Fit:</strong> Allocate in the smallest hole that fits.</li>
+                            <li><strong>Worst Fit:</strong> Allocate in the largest hole (leaves usable fragments).</li>
+                            <li><strong>Compaction:</strong> Dynamically shift segments to eliminate external fragmentation.</li>
+                        </ul>
+                        <button class="btn btn-primary btn-dash-action" onclick="switchTab('segmentation-tab')">Launch Simulator</button>
+                    </div>
+
+                    <!-- Card 3: Benchmark -->
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <span class="card-icon">🧪</span>
+                            <h3>Comparative Benchmark</h3>
+                        </div>
+                        <p>Evaluate multiple replacement algorithms simultaneously on the same workload. Generate performance charts and compare hit/fault statistics directly.</p>
+                        <ul class="card-list">
+                            <li>Parallel algorithm execution.</li>
+                            <li>Side-by-side page fault comparison charts.</li>
+                            <li>Diagnostic workloads and hit-ratio analysis over time.</li>
+                        </ul>
+                        <button class="btn btn-secondary btn-dash-action" onclick="switchTab('comparison-tab')">Launch Benchmark</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: PAGING SIMULATOR -->
+            <section id="paging-tab" class="tab-content">
+                <div class="pane-layout">
+                    <!-- Left Control Panel -->
+                    <aside class="control-panel">
+                        <div class="panel-section">
+                            <h3>Simulation Controls</h3>
+                            
+                            <div class="control-group">
+                                <label for="frame-size-input">Physical Memory Frames</label>
+                                <div class="number-input-wrapper">
+                                    <button class="num-btn" id="frame-dec">-</button>
+                                    <input type="number" id="frame-size-input" min="2" max="8" value="4" readonly>
+                                    <button class="num-btn" id="frame-inc">+</button>
+                                </div>
+                                <span class="help-text">Frames available in physical RAM (2-8)</span>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="paging-algo-select">Algorithm</label>
+                                <select id="paging-algo-select">
+                                    <option value="FIFO">FIFO (First-In, First-Out)</option>
+                                    <option value="LRU">LRU (Least Recently Used)</option>
+                                    <option value="OPTIMAL">Optimal Page Replacement</option>
+                                </select>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="page-reference-input">Page Reference String</label>
+                                <input type="text" id="page-reference-input" value="7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1" placeholder="e.g. 1, 2, 3, 4, 1, 2, 5">
+                                <span class="help-text">Comma-separated integers representing virtual page accesses</span>
+                            </div>
+
+                            <div class="preset-buttons">
+                                <label>Workload Presets</label>
+                                <div class="preset-grid">
+                                    <button class="btn-preset" data-preset="textbook">Textbook (7,0,1...)</button>
+                                    <button class="btn-preset" data-preset="temporal">Temporal Locality</button>
+                                    <button class="btn-preset" data-preset="spatial">Looping Workload</button>
+                                    <button class="btn-preset" data-preset="random">Random Sequence</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-section">
+                            <h3>Playback Settings</h3>
+                            <div class="playback-controls">
+                                <button class="btn-icon" id="btn-step-prev" title="Step Backwards">⏮️</button>
+                                <button class="btn btn-primary" id="btn-play" title="Auto Play/Pause">▶ Play</button>
+                                <button class="btn-icon" id="btn-step-next" title="Step Forwards">⏭️</button>
+                                <button class="btn btn-secondary" id="btn-reset" title="Reset Simulation">🔄 Reset</button>
+                            </div>
+                            <div class="control-group" style="margin-top: 15px;">
+                                <label for="playback-speed">Speed: <span id="speed-label">1.0s</span></label>
+                                <input type="range" id="playback-speed" min="200" max="2000" step="100" value="1000">
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Right Visualization Area -->
+                    <div class="visualization-area">
+                        <!-- Stats Grid -->
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <span class="stat-label">Total References</span>
+                                <span class="stat-value" id="stat-total-refs">0</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Page Faults (Misses)</span>
+                                <span class="stat-value text-danger" id="stat-faults">0</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Page Hits</span>
+                                <span class="stat-value text-success" id="stat-hits">0</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Hit Ratio</span>
+                                <span class="stat-value" id="stat-hit-ratio">0.0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Main Screen Simulator -->
+                        <div class="simulator-screen glass-panel">
+                            <div class="screen-header">
+                                <h3>Reference String Timeline</h3>
+                                <div class="timeline-indicator" id="timeline-step-indicator">Step: 0 / 0</div>
+                            </div>
+                            
+                            <!-- Reference String Badges -->
+                            <div class="reference-timeline-container">
+                                <div class="reference-timeline" id="paging-ref-timeline">
+                                    <!-- Badges populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Frames View -->
+                            <div class="frames-view-container">
+                                <h3>Physical Memory Frames</h3>
+                                <div class="frames-grid" id="paging-frames-grid">
+                                    <!-- Dynamic frames state list -->
+                                </div>
+                            </div>
+
+                            <!-- Algorithm State Helper Visualizer -->
+                            <div class="algorithm-internal-state">
+                                <h4>Algorithm Internal State Visualizer</h4>
+                                <div class="state-container" id="algo-state-visualizer">
+                                    <!-- Visual details of FIFO queue or LRU stack -->
+                                    <div class="placeholder-text">Run simulation to see internal state tracker.</div>
+                                </div>
+                            </div>
+
+                            <!-- Step Decision Card -->
+                            <div class="decision-card" id="step-decision-card">
+                                <div class="decision-title">
+                                    <span class="decision-badge" id="decision-type-badge">-</span>
+                                    <h4 id="decision-title-text">Awaiting Simulation Start</h4>
+                                </div>
+                                <p id="decision-desc-text">Select a reference string and click Play or Next Step to begin the memory simulation.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SEGMENTATION SIMULATOR -->
+            <section id="segmentation-tab" class="tab-content">
+                <div class="pane-layout">
+                    <!-- Left Control Panel -->
+                    <aside class="control-panel">
+                        <div class="panel-section">
+                            <h3>Segmentation Configuration</h3>
+                            
+                            <div class="control-group">
+                                <label for="seg-memory-size">Total Physical Memory</label>
+                                <select id="seg-memory-size">
+                                    <option value="128">128 KB</option>
+                                    <option value="256">256 KB</option>
+                                    <option value="512" selected>512 KB</option>
+                                    <option value="1024">1024 KB</option>
+                                    <option value="2048">2048 KB</option>
+                                </select>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="seg-fit-policy">Allocation Policy</label>
+                                <select id="seg-fit-policy">
+                                    <option value="first-fit">First-Fit (First match)</option>
+                                    <option value="best-fit">Best-Fit (Smallest fit)</option>
+                                    <option value="worst-fit">Worst-Fit (Largest fit)</option>
+                                </select>
+                                <span class="help-text">Policy determines which free memory hole is chosen.</span>
+                            </div>
+                        </div>
+
+                        <div class="panel-section">
+                            <h3>Allocate Segment</h3>
+                            <form id="add-segment-form">
+                                <div class="control-group">
+                                    <label for="seg-name-input">Segment ID / Name</label>
+                                    <input type="text" id="seg-name-input" placeholder="e.g. Code, Stack, Data" required maxlength="12">
+                                </div>
+                                <div class="control-group">
+                                    <label for="seg-size-input">Segment Size (KB)</label>
+                                    <input type="number" id="seg-size-input" min="1" max="1024" value="64" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">➕ Allocate Segment</button>
+                            </form>
+                        </div>
+
+                        <div class="panel-section">
+                            <h3>Memory Maintenance</h3>
+                            <button class="btn btn-secondary btn-block" id="btn-compact-mem">🧹 Compact Physical Memory</button>
+                            <button class="btn btn-danger-outline btn-block" id="btn-clear-segments" style="margin-top: 10px;">🗑️ Clear Memory</button>
+                            <span class="help-text" style="display: block; margin-top: 8px;">Compaction moves all allocated segments together to merge scattered free holes.</span>
+                        </div>
+                    </aside>
+
+                    <!-- Right Visualization Area -->
+                    <div class="visualization-area">
+                        <!-- Stats Row -->
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <span class="stat-label">Total Allocated</span>
+                                <span class="stat-value" id="stat-seg-allocated">0 KB</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Total Free Space</span>
+                                <span class="stat-value text-success" id="stat-seg-free">512 KB</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Free Holes Count</span>
+                                <span class="stat-value" id="stat-seg-holes">1</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">External Fragmentation</span>
+                                <span class="stat-value text-warning" id="stat-seg-frag">0.0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Physical Memory Visualization Bar -->
+                        <div class="glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                            <h3 style="margin-top: 0; margin-bottom: 15px;">Physical Memory Allocation Map</h3>
+                            <div class="memory-map-container">
+                                <div class="memory-map-labels">
+                                    <span>0 KB</span>
+                                    <span id="mem-map-midpoint">256 KB</span>
+                                    <span id="mem-map-endpoint">512 KB</span>
+                                </div>
+                                <div class="memory-map" id="physical-memory-map">
+                                    <!-- Dynamic bars populated by JS -->
+                                    <div class="memory-block block-free" style="flex: 1;">
+                                        <div class="block-label">Free Memory Hole</div>
+                                        <div class="block-sub">512 KB [0 - 512]</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Segment Table -->
+                        <div class="glass-panel" style="padding: 20px; overflow-x: auto;">
+                            <h3 style="margin-top: 0; margin-bottom: 15px;">Segment Table</h3>
+                            <table class="data-table" id="segment-table">
+                                <thead>
+                                    <tr>
+                                        <th>Segment ID</th>
+                                        <th>Limit (Size)</th>
+                                        <th>Base Address</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="empty-table-row">
+                                        <td colspan="5" class="placeholder-text" style="text-align: center; padding: 20px;">No segments allocated. Add a segment to begin.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: BENCHMARK LAB -->
+            <section id="comparison-tab" class="tab-content">
+                <div class="comparison-layout">
+                    <!-- Controls and Info -->
+                    <div class="comparison-controls glass-panel">
+                        <h3>Laboratory Benchmark Suite</h3>
+                        <p>Evaluate all page replacement algorithms simultaneously. The simulation runs <strong>FIFO</strong>, <strong>LRU</strong>, and <strong>Optimal</strong> algorithms across your selected inputs and generates visual analytics.</p>
+                        
+                        <div class="benchmark-settings-grid">
+                            <div class="control-group">
+                                <label for="comp-frame-size">Benchmark Frame Size</label>
+                                <div class="number-input-wrapper">
+                                    <button class="num-btn" id="comp-frame-dec">-</button>
+                                    <input type="number" id="comp-frame-size" min="2" max="8" value="4" readonly>
+                                    <button class="num-btn" id="comp-frame-inc">+</button>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label for="comp-ref-string">Reference String</label>
+                                <input type="text" id="comp-ref-string" value="7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1">
+                            </div>
+                        </div>
+
+                        <div class="comparison-preset-row">
+                            <button class="btn btn-secondary btn-sm comp-preset" data-preset="textbook">Textbook</button>
+                            <button class="btn btn-secondary btn-sm comp-preset" data-preset="temporal">Temporal</button>
+                            <button class="btn btn-secondary btn-sm comp-preset" data-preset="spatial">Looping</button>
+                            <button class="btn btn-secondary btn-sm comp-preset" data-preset="random">Random</button>
+                            <button class="btn btn-primary" id="btn-run-benchmark" style="margin-left: auto;">⚡ Run Benchmark</button>
+                        </div>
+                    </div>
+
+                    <!-- Side-by-side Visuals -->
+                    <div class="benchmark-results-grid">
+                        <!-- Left: Charts panel -->
+                        <div class="glass-panel chart-panel">
+                            <h3>Analytics Dashboard</h3>
+                            <div class="charts-container">
+                                <!-- Chart 1: Bar Chart of Page Faults -->
+                                <div class="chart-box">
+                                    <h4>Total Page Faults (Lower is Better)</h4>
+                                    <div class="svg-chart-wrapper" id="page-faults-bar-chart">
+                                        <!-- Custom SVG rendered here -->
+                                        <svg viewBox="0 0 400 200" class="svg-chart" id="svg-faults-bar"></svg>
+                                    </div>
+                                </div>
+                                <!-- Chart 2: Line Chart of Hit Ratio Progression -->
+                                <div class="chart-box">
+                                    <h4>Hit Ratio Progression Timeline</h4>
+                                    <div class="svg-chart-wrapper" id="hit-ratio-line-chart">
+                                        <!-- Custom SVG rendered here -->
+                                        <svg viewBox="0 0 400 200" class="svg-chart" id="svg-ratio-line"></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Stats comparison table -->
+                        <div class="glass-panel stats-comparison-panel">
+                            <h3>Performance Scorecard</h3>
+                            <table class="comparison-table data-table" id="comparison-stats-table">
+                                <thead>
+                                    <tr>
+                                        <th>Algorithm</th>
+                                        <th>References</th>
+                                        <th>Page Faults</th>
+                                        <th>Page Hits</th>
+                                        <th>Hit Ratio</th>
+                                        <th>Rank</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows -->
+                                    <tr data-algo="FIFO">
+                                        <td><strong>FIFO</strong></td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr data-algo="LRU">
+                                        <td><strong>LRU</strong></td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr data-algo="OPTIMAL">
+                                        <td><strong>Optimal</strong></td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Deep Insight Card -->
+                            <div class="insight-card" id="benchmark-insight-card">
+                                <div class="insight-header">
+                                    <span class="insight-icon">💡</span>
+                                    <h4>Diagnostic Insight</h4>
+                                </div>
+                                <p id="benchmark-insight-text">Run the benchmark to compile diagnostic explanations and review workload analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="app-footer">
+            <p>&copy; 2026 MemLab. Designed for OS Virtualization Studies.</p>
+        </footer>
+    </div>
+    
+    <!-- Code script -->
+    <script src="app.js"></script>
+</body>
+</html>
