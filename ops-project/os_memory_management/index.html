@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRAM — Smartphone Memory Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Ambient background -->
+    <div class="bg-ambient">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+        <div class="bg-blob blob-3"></div>
+    </div>
+
+    <div class="app-shell">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="8" y="2" width="16" height="28" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                        <rect x="11" y="6" width="10" height="8" rx="1.5" fill="currentColor" opacity="0.3"/>
+                        <rect x="11" y="16" width="4" height="4" rx="1" fill="currentColor" opacity="0.6"/>
+                        <rect x="17" y="16" width="4" height="4" rx="1" fill="currentColor" opacity="0.6"/>
+                        <rect x="11" y="22" width="10" height="2" rx="1" fill="currentColor" opacity="0.4"/>
+                        <circle cx="16" cy="27" r="1.5" fill="currentColor" opacity="0.5"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">SmartRAM</span>
+                    <span class="brand-sub">Memory Analyzer</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="dashboard">
+                    <span class="nav-icon">⬡</span>
+                    <span class="nav-label">Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="simulator">
+                    <span class="nav-icon">▶</span>
+                    <span class="nav-label">Simulator</span>
+                </button>
+                <button class="nav-item" data-tab="compare">
+                    <span class="nav-icon">⇌</span>
+                    <span class="nav-label">Compare</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-phone-status">
+                <div class="phone-status-label">Device RAM</div>
+                <div class="phone-status-bar">
+                    <div class="phone-status-fill" id="sidebar-ram-fill"></div>
+                </div>
+                <div class="phone-status-text" id="sidebar-ram-text">0 / 4 GB used</div>
+                <div class="sidebar-app-icons" id="sidebar-app-icons"></div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- TAB: Dashboard -->
+            <section class="tab-page active" id="tab-dashboard">
+                <div class="page-header">
+                    <div class="page-title-area">
+                        <span class="page-eyebrow">Case Study</span>
+                        <h1 class="page-title">Multi-Tasking Smartphone Environment</h1>
+                        <p class="page-subtitle">How Android manages 4 GB RAM across simultaneous apps using page replacement algorithms</p>
+                    </div>
+                    <div class="header-device-badge">
+                        <span class="device-icon">📱</span>
+                        <div>
+                            <div class="device-name">Android Device</div>
+                            <div class="device-spec">4 GB LPDDR5 RAM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- App Library -->
+                <div class="section-label">Running Applications</div>
+                <div class="app-library" id="app-library">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Concept Map -->
+                <div class="section-label" style="margin-top: 32px;">OS Concept Mapping</div>
+                <div class="concept-grid">
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: var(--app-youtube);">▶</div>
+                        <div class="concept-body">
+                            <div class="concept-action">Opening an app</div>
+                            <div class="concept-arrow">→</div>
+                            <div class="concept-os">Memory / Page Allocation</div>
+                        </div>
+                    </div>
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: var(--app-chrome);">⇄</div>
+                        <div class="concept-body">
+                            <div class="concept-action">Switching apps</div>
+                            <div class="concept-arrow">→</div>
+                            <div class="concept-os">Page Requests</div>
+                        </div>
+                    </div>
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: var(--app-whatsapp);">↩</div>
+                        <div class="concept-body">
+                            <div class="concept-action">Returning to app</div>
+                            <div class="concept-arrow">→</div>
+                            <div class="concept-os">Page Fault</div>
+                        </div>
+                    </div>
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: var(--app-instagram);">✕</div>
+                        <div class="concept-body">
+                            <div class="concept-action">Background app killed</div>
+                            <div class="concept-arrow">→</div>
+                            <div class="concept-os">FIFO / LRU / Optimal</div>
+                        </div>
+                    </div>
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: var(--app-maps);">⊞</div>
+                        <div class="concept-body">
+                            <div class="concept-action">Limited RAM</div>
+                            <div class="concept-arrow">→</div>
+                            <div class="concept-os">Memory Constraint</div>
+                        </div>
+                    </div>
+                    <div class="concept-card">
+                        <div class="concept-icon" style="background: #f59e0b;">⚡</div>
+                        <div class="concept-body">
+                            <div class="concept-action">App page loaded</div>
+                            <div class="concept-arrow">→</div>
+                            <div class="concept-os">Frame Occupied</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Algorithm Cards -->
+                <div class="section-label" style="margin-top: 32px;">Page Replacement Algorithms</div>
+                <div class="algo-overview-grid">
+                    <div class="algo-card fifo-card">
+                        <div class="algo-badge">FIFO</div>
+                        <h3>First-In, First-Out</h3>
+                        <p>The oldest app page in RAM gets evicted first — like closing the app you opened longest ago, regardless of whether you've used it recently.</p>
+                        <div class="algo-pro-con">
+                            <span class="pro">Simple</span>
+                            <span class="con">Belady's Anomaly</span>
+                        </div>
+                    </div>
+                    <div class="algo-card lru-card">
+                        <div class="algo-badge">LRU</div>
+                        <h3>Least Recently Used</h3>
+                        <p>The app page you haven't touched in the longest time gets removed — mimicking how Android's recent apps list prioritizes what you used last.</p>
+                        <div class="algo-pro-con">
+                            <span class="pro">Temporal locality</span>
+                            <span class="pro">Stack algorithm</span>
+                        </div>
+                    </div>
+                    <div class="algo-card opt-card">
+                        <div class="algo-badge">OPT</div>
+                        <h3>Optimal (Clairvoyant)</h3>
+                        <p>Evicts the page that won't be needed for the longest time in the future. Theoretically perfect — impossible in practice, but a useful benchmark.</p>
+                        <div class="algo-pro-con">
+                            <span class="pro">Min fault count</span>
+                            <span class="con">Requires future knowledge</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dash-cta">
+                    <button class="btn btn-primary" onclick="switchTab('simulator')">Launch Simulator →</button>
+                    <button class="btn btn-ghost" onclick="switchTab('compare')">Compare Algorithms →</button>
+                </div>
+            </section>
+
+            <!-- TAB: Simulator -->
+            <section class="tab-page" id="tab-simulator">
+                <div class="page-header">
+                    <div class="page-title-area">
+                        <span class="page-eyebrow">Interactive</span>
+                        <h1 class="page-title">Memory Simulator</h1>
+                        <p class="page-subtitle">Watch app pages flow in and out of RAM in real time</p>
+                    </div>
+                </div>
+
+                <div class="sim-layout">
+                    <!-- Left: Config + Timeline -->
+                    <div class="sim-left">
+                        <!-- Config Panel -->
+                        <div class="sim-panel config-panel">
+                            <div class="panel-title">Simulation Config</div>
+
+                            <div class="config-row">
+                                <label class="config-label">Algorithm</label>
+                                <div class="segmented-control" id="algo-selector">
+                                    <button class="seg-btn active" data-algo="FIFO">FIFO</button>
+                                    <button class="seg-btn" data-algo="LRU">LRU</button>
+                                    <button class="seg-btn" data-algo="OPTIMAL">Optimal</button>
+                                </div>
+                            </div>
+
+                            <div class="config-row">
+                                <label class="config-label">RAM Frames</label>
+                                <div class="spinner-control">
+                                    <button id="frame-dec" class="spinner-btn">−</button>
+                                    <span id="frame-display" class="spinner-val">3</span>
+                                    <button id="frame-inc" class="spinner-btn">+</button>
+                                    <span class="spinner-unit">frames</span>
+                                </div>
+                            </div>
+
+                            <div class="config-row">
+                                <label class="config-label">User Scenario</label>
+                                <div class="preset-buttons">
+                                    <button class="btn-preset active" data-preset="social">Social</button>
+                                    <button class="btn-preset" data-preset="navigation">Navigation</button>
+                                    <button class="btn-preset" data-preset="heavy">Heavy Use</button>
+                                    <button class="btn-preset" data-preset="custom">Custom</button>
+                                </div>
+                            </div>
+
+                            <div class="config-row" id="custom-sequence-row" style="display:none;">
+                                <label class="config-label">App Sequence</label>
+                                <input type="text" id="custom-sequence-input" class="sequence-input" placeholder="e.g. YT, WA, CH, IG, YT..." />
+                                <div class="input-hint">Use: YT=YouTube, WA=WhatsApp, CH=Chrome, IG=Instagram, MA=Maps</div>
+                            </div>
+                        </div>
+
+                        <!-- Activity Timeline -->
+                        <div class="sim-panel">
+                            <div class="panel-title">
+                                User Activity Timeline
+                                <span class="step-counter" id="step-counter">Step 0 / 0</span>
+                            </div>
+                            <div class="activity-timeline" id="activity-timeline"></div>
+                        </div>
+
+                        <!-- Playback Controls -->
+                        <div class="playback-controls">
+                            <button id="btn-reset" class="ctrl-btn" title="Reset">⟳</button>
+                            <button id="btn-prev" class="ctrl-btn" title="Previous">⏮</button>
+                            <button id="btn-play" class="ctrl-btn play-btn" title="Play">▶</button>
+                            <button id="btn-next" class="ctrl-btn" title="Next">⏭</button>
+                            <div class="speed-control">
+                                <label class="speed-label">Speed</label>
+                                <input type="range" id="speed-slider" min="300" max="2000" value="1000" step="100" class="speed-slider">
+                                <span id="speed-label">1.0s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: RAM + Decision -->
+                    <div class="sim-right">
+                        <!-- RAM Visualization -->
+                        <div class="sim-panel ram-panel">
+                            <div class="panel-title">
+                                Phone RAM
+                                <span class="ram-usage-badge" id="ram-usage-badge">0 frames occupied</span>
+                            </div>
+                            <div class="ram-frames" id="ram-frames"></div>
+                        </div>
+
+                        <!-- Decision Card -->
+                        <div class="decision-panel" id="decision-panel">
+                            <div class="decision-status" id="decision-status">
+                                <span class="status-dot idle"></span>
+                                <span id="decision-status-text">Ready to simulate</span>
+                            </div>
+                            <div class="decision-detail" id="decision-detail">
+                                Select a scenario and press Play to watch how Android manages memory as you switch between apps.
+                            </div>
+                            <div class="decision-algo-state" id="decision-algo-state"></div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="stats-grid">
+                            <div class="stat-tile">
+                                <div class="stat-value" id="stat-faults">0</div>
+                                <div class="stat-label">Page Faults</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-value" id="stat-hits">0</div>
+                                <div class="stat-label">Cache Hits</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-value" id="stat-hit-ratio">—</div>
+                                <div class="stat-label">Hit Ratio</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-value" id="stat-miss-ratio">—</div>
+                                <div class="stat-label">Miss Ratio</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Compare -->
+            <section class="tab-page" id="tab-compare">
+                <div class="page-header">
+                    <div class="page-title-area">
+                        <span class="page-eyebrow">Benchmark</span>
+                        <h1 class="page-title">Algorithm Comparison</h1>
+                        <p class="page-subtitle">Run FIFO, LRU, and Optimal side-by-side on the same scenario</p>
+                    </div>
+                </div>
+
+                <div class="compare-config">
+                    <div class="sim-panel" style="flex:1;">
+                        <div class="panel-title">Benchmark Setup</div>
+                        <div class="compare-controls">
+                            <div class="config-row">
+                                <label class="config-label">Scenario</label>
+                                <div class="preset-buttons">
+                                    <button class="btn-preset comp-preset active" data-preset="social">Social</button>
+                                    <button class="btn-preset comp-preset" data-preset="navigation">Navigation</button>
+                                    <button class="btn-preset comp-preset" data-preset="heavy">Heavy Use</button>
+                                    <button class="btn-preset comp-preset" data-preset="custom">Custom</button>
+                                </div>
+                            </div>
+                            <div class="config-row" id="comp-custom-row" style="display:none;">
+                                <label class="config-label">App Sequence</label>
+                                <input type="text" id="comp-custom-input" class="sequence-input" placeholder="e.g. YT, WA, CH..."/>
+                                <div class="input-hint">Use: YT=YouTube, WA=WhatsApp, CH=Chrome, IG=Instagram, MA=Maps</div>
+                            </div>
+                            <div class="config-row">
+                                <label class="config-label">RAM Frames</label>
+                                <div class="spinner-control">
+                                    <button id="comp-dec" class="spinner-btn">−</button>
+                                    <span id="comp-display" class="spinner-val">3</span>
+                                    <button id="comp-inc" class="spinner-btn">+</button>
+                                    <span class="spinner-unit">frames</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="btn-run-compare" style="margin-top:8px;">Run Benchmark</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scorecard -->
+                <div class="section-label" style="margin-top: 24px;">Results Scorecard</div>
+                <div class="scorecard" id="scorecard">
+                    <div class="scorecard-header">
+                        <div>Algorithm</div><div>Faults</div><div>Hits</div><div>Hit Ratio</div><div>Miss Ratio</div><div>Verdict</div>
+                    </div>
+                    <div class="scorecard-row" id="score-fifo">
+                        <div class="algo-name-cell"><span class="algo-dot fifo-dot"></span>FIFO</div>
+                        <div id="sc-fifo-faults">—</div><div id="sc-fifo-hits">—</div>
+                        <div id="sc-fifo-hit">—</div><div id="sc-fifo-miss">—</div>
+                        <div id="sc-fifo-rank">—</div>
+                    </div>
+                    <div class="scorecard-row" id="score-lru">
+                        <div class="algo-name-cell"><span class="algo-dot lru-dot"></span>LRU</div>
+                        <div id="sc-lru-faults">—</div><div id="sc-lru-hits">—</div>
+                        <div id="sc-lru-hit">—</div><div id="sc-lru-miss">—</div>
+                        <div id="sc-lru-rank">—</div>
+                    </div>
+                    <div class="scorecard-row" id="score-opt">
+                        <div class="algo-name-cell"><span class="algo-dot opt-dot"></span>Optimal</div>
+                        <div id="sc-opt-faults">—</div><div id="sc-opt-hits">—</div>
+                        <div id="sc-opt-hit">—</div><div id="sc-opt-miss">—</div>
+                        <div id="sc-opt-rank">—</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-panel">
+                        <div class="panel-title">Page Faults Comparison</div>
+                        <svg id="chart-faults" viewBox="0 0 420 220" class="chart-svg"></svg>
+                        <div class="chart-legend">
+                            <span class="legend-dot fifo-dot"></span>FIFO
+                            <span class="legend-dot lru-dot" style="margin-left:16px;"></span>LRU
+                            <span class="legend-dot opt-dot" style="margin-left:16px;"></span>Optimal
+                        </div>
+                    </div>
+                    <div class="chart-panel">
+                        <div class="panel-title">Hit Ratio Over Time</div>
+                        <svg id="chart-ratio" viewBox="0 0 420 220" class="chart-svg"></svg>
+                        <div class="chart-legend">
+                            <span class="legend-dot fifo-dot"></span>FIFO
+                            <span class="legend-dot lru-dot" style="margin-left:16px;"></span>LRU
+                            <span class="legend-dot opt-dot" style="margin-left:16px;"></span>Optimal
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Per-step trace comparison -->
+                <div class="section-label" style="margin-top: 24px;">Step-by-Step Trace</div>
+                <div class="trace-comparison" id="trace-comparison">
+                    <p class="placeholder-msg">Run the benchmark to see a step-by-step comparison.</p>
+                </div>
+
+                <!-- Insights -->
+                <div class="section-label" style="margin-top: 24px;">Educational Insights</div>
+                <div class="insights-panel" id="insights-panel">
+                    <div class="insight-icon">💡</div>
+                    <div id="insight-text">Run the benchmark above to generate insights about how each algorithm handled your scenario.</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
